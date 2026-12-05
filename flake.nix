@@ -14,6 +14,8 @@
       mkTargetShell = target: secretSets:
         nixos-config.lib.mkPythonDevShell {
           inherit pkgs secretSets;
+          inputs = { inherit nixos-config; };
+          flakeLockPath = ./flake.lock;
           extraPackages = with pkgs; [ openssh git ];
           extraShellHook = ''
             export BOOTSTRAP_TARGET=${target}

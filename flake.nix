@@ -28,6 +28,17 @@
       # is migrated. No dummy tokens are put in SOPS or passed to a server.
       tabbyShell = mkTargetShell "tabby" [ ];
     in {
+      apps.${system}.smoke-test = nixos-config.lib.mkSmokeTest {
+        inherit pkgs;
+        command = [ "bash" "-ec" ''
+          : "''${CF_API_TOKEN:?Cloudflare token was not loaded}"
+          : "''${CF_ZONE_ID:?Cloudflare zone ID was not loaded}"
+          test "$BOOTSTRAP_TARGET" = ollama
+          bash -n deploy-seed.sh
+          env -u CF_API_TOKEN -u CF_ZONE_ID python3 -m unittest discover -s tests -q
+        '' ];
+      };
+
       devShells.${system} = {
         default = ollamaShell;
         ollama = ollamaShell;
